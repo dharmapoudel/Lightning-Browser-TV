@@ -3,6 +3,7 @@ package acr.browser.lightning.browser
 import acr.browser.lightning.BrowserUiEvent
 import acr.browser.lightning.IncognitoBrowserActivity
 import acr.browser.lightning.ThemableActivity
+import acr.browser.lightning.browser.compose.TvAddressBarFocus
 import acr.browser.lightning.browser.keys.KeyEventAdapter
 import acr.browser.lightning.browser.search.IntentExtractor
 import acr.browser.lightning.browser.tab.TabPager
@@ -19,6 +20,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
+import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
@@ -33,6 +35,28 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import javax.inject.Inject
 import javax.inject.Named
+
+/**
+ * Reports "top" when the page's focused element has no focusable element
+ * above it (with horizontal overlap), "up" when one does, and "none" when
+ * no element is focused. Coordinates are CSS pixels from
+ * getBoundingClientRect, matching how spatial navigation picks candidates.
+ * Used by [BrowserActivity.dispatchKeyEvent] for the TV D-pad Up exit.
+ */
+private const val FOCUS_ABOVE_PROBE = """
+    (function(){var el=document.activeElement;
+    if(!el||el===document.body||el===document.documentElement){return 'none';}
+    var r=el.getBoundingClientRect();
+    if(r.width===0&&r.height===0){return 'none';}
+    var list=document.querySelectorAll(
+      'a[href],button,input,select,textarea,summary,[tabindex],[contenteditable]');
+    for(var i=0;i<list.length;i++){var n=list[i];if(n===el){continue;}
+      if(n.getAttribute&&n.getAttribute('tabindex')==='-1'){continue;}
+      var b=n.getBoundingClientRect();
+      if(b.width===0||b.height===0){continue;}
+      if(b.bottom<=r.top+2&&b.right>=r.left-2&&b.left<=r.right+2){return 'up';}}
+    return 'top';})()
+"""
 
 /**
  * The base browser activity that governs the browsing experience for both default and incognito
@@ -161,6 +185,61 @@ abstract class BrowserActivity : ThemableActivity(), BrowserContract.View {
         packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
             (getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager)
                 ?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+    }
+
+    /**
+     * TV remote D-pad Up at the top of the page: hand focus back to the
+     * address bar.
+     *
+     * The address bar is a Compose focusable whose only focus entry was a
+     * one-shot request at launch. The page is a classic WebView inside an
+     * AndroidView, and once it holds focus its spatial navigation consumes
+     * D-pad keys inside the page; at the topmost page element Up neither
+     * moves focus nor propagates to the Compose toolbar, so a remote user
+     * who has moved into the page has no way back to the address bar. (The
+     * WebView's own OnKeyListener cannot be used for this: key events for a
+     * WebView hosted in an AndroidView never reach it on TV hardware.)
+     *
+     * This runs at activity dispatch, before the view hierarchy sees the
+     * key, and engages only on TVs, only for D-pad Up, only while the
+     * WebView holds focus and is scrolled to the very top. It probes the
+     * page (the evaluateJavascript mechanism TabWebViewClient uses for text
+     * reflow): if a focusable element sits above the focused one, the key
+     * is dispatched normally so the WebView moves as usual; only when
+     * nothing is above does focus exit to the address bar. Phones and all
+     * other keys are untouched.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!isTelevision ||
+            event.action != KeyEvent.ACTION_DOWN ||
+            event.keyCode != KeyEvent.KEYCODE_DPAD_UP
+        ) {
+            return super.dispatchKeyEvent(event)
+        }
+        val webView = currentFocus as? WebView
+            ?: return super.dispatchKeyEvent(event)
+        if (webView.scrollY > 0) {
+            return super.dispatchKeyEvent(event)
+        }
+        if (!webView.settings.javaScriptEnabled) {
+            // No probe possible; at the very top of the page, Up exits to
+            // the address bar.
+            TvAddressBarFocus.requestFocus()
+            return true
+        }
+        // Consume the key now; the probe result decides what it meant.
+        val replay = KeyEvent(event)
+        webView.evaluateJavascript(FOCUS_ABOVE_PROBE) { result ->
+            if (result?.trim('"') == "top") {
+                TvAddressBarFocus.requestFocus()
+            } else {
+                // Something above (or no element focused yet, or the probe
+                // failed): dispatch the key normally so the WebView's own
+                // spatial navigation handles it exactly as it would have.
+                super.dispatchKeyEvent(replay)
+            }
+        }
+        return true
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

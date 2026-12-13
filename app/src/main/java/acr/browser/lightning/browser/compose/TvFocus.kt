@@ -38,7 +38,7 @@ fun Modifier.tvFocusHighlight(shape: Shape): Modifier = composed {
 }
 
 /**
- * Lets non-Compose code (the WebView key handler in WebViewFactory) ask the
+ * Lets non-Compose code (the D-pad Up handler in BrowserActivity) ask the
  * address bar to take focus.
  *
  * The address bar is a Compose focusable; the page is a classic WebView inside
@@ -46,8 +46,8 @@ fun Modifier.tvFocusHighlight(shape: Shape): Modifier = composed {
  * navigation consumes every D-pad key inside the page, and at the topmost page
  * element D-pad Up neither moves nor propagates - so without this channel a
  * remote user who has moved into the page has no way back to the address bar.
- * The WebView key handler emits here when D-pad Up is pressed at the top of
- * the page, and the address bar composable collects and calls
+ * BrowserActivity emits here when D-pad Up is pressed at the top of the
+ * page, and the address bar composable collects and calls
  * [androidx.compose.ui.focus.FocusRequester.requestFocus].
  */
 object TvAddressBarFocus {

@@ -94,18 +94,48 @@ fun BrowserSearchSuggestions(
                     )
                 )
             }
+            // The last query/selection this field itself reported to the presenter.
+            // Used to tell the field's own edits apart from external changes
+            // (suggestion insert, tab switch, loaded URL) in the sync effect below.
+            var lastReportedQuery by remember { mutableStateOf(state.text) }
+            var lastReportedSelection by remember {
+                mutableStateOf(state.selection.min to state.selection.max)
+            }
             // Workaround (?) for the on value change not triggering on the initial value
             // Wouldn't be needed if suggestions were piped through presenter state
             LaunchedEffect(null) {
                 suggestionsModel.updateQuery(state.text)
             }
-            state = state.copy(
-                text = browserViewState.searchQuery,
-                selection = TextRange(
-                    browserViewState.searchQuerySelection.first,
-                    browserViewState.searchQuerySelection.second
-                )
-            )
+            // Sync external changes into the field, but never overwrite the value
+            // with a presenter-derived copy while the IME is editing it. The old
+            // code reassigned the value on every recomposition, dropping the
+            // TextFieldValue's composing region; Compose then restarted the input
+            // connection after the first committed character, and TV keyboards
+            // (Gboard TV) kept committing into the dead connection, so only one
+            // letter ever landed in the field.
+            LaunchedEffect(
+                browserViewState.searchQuery,
+                browserViewState.searchQuerySelection
+            ) {
+                val isOwnEdit = browserViewState.searchQuery == lastReportedQuery &&
+                    browserViewState.searchQuerySelection == lastReportedSelection
+                if (!isOwnEdit &&
+                    (browserViewState.searchQuery != state.text ||
+                        browserViewState.searchQuerySelection !=
+                        (state.selection.min to state.selection.max))
+                ) {
+                    state = TextFieldValue(
+                        text = browserViewState.searchQuery,
+                        selection = TextRange(
+                            browserViewState.searchQuerySelection.first,
+                            browserViewState.searchQuerySelection.second
+                        )
+                    )
+                    lastReportedQuery = state.text
+                    lastReportedSelection = state.selection.min to state.selection.max
+                    suggestionsModel.updateQuery(state.text)
+                }
+            }
             BasicTextField(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
@@ -114,6 +144,9 @@ fun BrowserSearchSuggestions(
                 onValueChange = {
                     // Updating the state mid-animation can cause cursor selection bugs
                     if (searchBarState.targetValue != SearchBarValue.Collapsed) {
+                        state = it
+                        lastReportedQuery = it.text
+                        lastReportedSelection = it.selection.min to it.selection.max
                         suggestionsModel.updateQuery(it.text)
                         presenter.onEvent(
                             BrowserUiEvent.SearchQueryChanged(

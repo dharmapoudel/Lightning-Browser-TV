@@ -9,9 +9,6 @@ import acr.browser.lightning.database.history.HistoryRepository
 import acr.browser.lightning.di.IncognitoMode
 import acr.browser.lightning.search.suggestions.NoOpSuggestionsRepository
 import acr.browser.lightning.search.suggestions.SuggestionsRepository
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,6 +18,8 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Locale
 import javax.inject.Inject
 
@@ -30,24 +29,47 @@ import javax.inject.Inject
 class SuggestionsModel @Inject constructor(
     private val bookmarkRepository: BookmarkRepository,
     private val historyRepository: HistoryRepository,
-    searchEngineProvider: SearchEngineProvider,
+    private val searchEngineProvider: SearchEngineProvider,
     private val appCoroutineScope: AppCoroutineScope,
     private val coroutineDispatchers: CoroutineDispatchers,
-    @IncognitoMode incognitoMode: Boolean
+    @IncognitoMode private val incognitoMode: Boolean
 ) {
 
     private var allBookmarks: List<Bookmark.Entry> = emptyList()
-    private var suggestionsRepository: Deferred<SuggestionsRepository>
     private val inputFlow = MutableSharedFlow<CharSequence>(replay = 1)
+
+    private val suggestionsRepositoryLock = Mutex()
+    private var suggestionsChoice: Suggestions? = null
+    private var suggestionsRepository: SuggestionsRepository? = null
 
     init {
         appCoroutineScope.launch {
             allBookmarks = bookmarkRepository.getAllBookmarksSorted()
         }
-        suggestionsRepository = if (incognitoMode) {
-            CompletableDeferred(NoOpSuggestionsRepository())
-        } else {
-            appCoroutineScope.async { searchEngineProvider.provideSearchSuggestions() }
+    }
+
+    /**
+     * The suggestions repository for the user's *current* search-suggestions
+     * preference, re-resolved whenever the preference changes. This used to be
+     * resolved once at construction time, so toggling "Search suggestions" in
+     * settings had no effect until the process restarted: suggestions kept
+     * coming from the previously selected engine even with the setting off.
+     */
+    private suspend fun suggestionsRepository(): SuggestionsRepository {
+        if (incognitoMode) {
+            return NoOpSuggestionsRepository()
+        }
+        return suggestionsRepositoryLock.withLock {
+            val choice = searchEngineProvider.searchSuggestionChoice()
+            val cached = suggestionsRepository
+            if (cached == null || choice != suggestionsChoice) {
+                searchEngineProvider.provideSearchSuggestions().also {
+                    suggestionsRepository = it
+                    suggestionsChoice = choice
+                }
+            } else {
+                cached
+            }
         }
     }
 
@@ -87,7 +109,7 @@ class SuggestionsModel @Inject constructor(
         .buffer(1, BufferOverflow.DROP_OLDEST)
         .let { sanitizedQuery ->
             val searchEntries: Flow<List<WebPage>> = sanitizedQuery.map {
-                suggestionsRepository.await().resultsForSearch(it)
+                suggestionsRepository().resultsForSearch(it)
             }.onStart { emit(emptyList()) }
             val bookmarkEntries: Flow<List<WebPage>> = sanitizedQuery.map {
                 getBookmarksForQuery(it)

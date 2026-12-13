@@ -39,10 +39,16 @@ class SearchEngineProvider @Inject constructor(
 ) {
 
     /**
+     * The user's current search-suggestions preference.
+     */
+    suspend fun searchSuggestionChoice(): Suggestions =
+        userPreferencesDataStore.searchSuggestionChoice.get()
+
+    /**
      * Provide the [SuggestionsRepository] that maps to the user's current preference.
      */
     suspend fun provideSearchSuggestions(): SuggestionsRepository =
-        when (userPreferencesDataStore.searchSuggestionChoice.get()) {
+        when (searchSuggestionChoice()) {
             Suggestions.NONE -> NoOpSuggestionsRepository()
             Suggestions.GOOGLE -> googleSuggestionsModel.get()
             Suggestions.DUCK -> duckSuggestionsModel.get()

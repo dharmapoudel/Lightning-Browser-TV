@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -178,6 +180,7 @@ fun TabsBottomSheet(
             horizontalArrangement = Arrangement.Center
         ) {
             IconButton(
+                modifier = Modifier.tvFocusHighlight(CircleShape),
                 enabled = browserViewState.isBackEnabled,
                 onClick = { presenter.onEvent(BrowserUiEvent.BackClick) }
             ) {
@@ -187,6 +190,7 @@ fun TabsBottomSheet(
                 )
             }
             IconButton(
+                modifier = Modifier.tvFocusHighlight(CircleShape),
                 enabled = browserViewState.isForwardEnabled,
                 onClick = { presenter.onEvent(BrowserUiEvent.ForwardClick) }
             ) {
@@ -195,25 +199,35 @@ fun TabsBottomSheet(
                     contentDescription = ""
                 )
             }
-            IconButton(onClick = { presenter.onEvent(BrowserUiEvent.HomeClick) }) {
+            IconButton(
+                modifier = Modifier.tvFocusHighlight(CircleShape),
+                onClick = { presenter.onEvent(BrowserUiEvent.HomeClick) }
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_action_home),
                     contentDescription = ""
                 )
             }
-            IconButton(onClick = { presenter.onEvent(BrowserUiEvent.ToolsClick) }) {
+            IconButton(
+                modifier = Modifier.tvFocusHighlight(CircleShape),
+                onClick = { presenter.onEvent(BrowserUiEvent.ToolsClick) }
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_page_tools),
                     contentDescription = ""
                 )
             }
             IconButton(
+                modifier = Modifier.tvFocusHighlight(CircleShape),
                 enabled = browserViewState.isBookmarkEnabled,
                 onClick = { presenter.onEvent(BrowserUiEvent.StarClick) }
             ) {
                 BookmarkIcon(browserViewState.isBookmarked)
             }
-            IconButton(onClick = { presenter.onEvent(BrowserUiEvent.NewTabClick) }) {
+            IconButton(
+                modifier = Modifier.tvFocusHighlight(CircleShape),
+                onClick = { presenter.onEvent(BrowserUiEvent.NewTabClick) }
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_action_plus),
                     contentDescription = ""
@@ -242,6 +256,7 @@ fun TabsBottomSheet(
                             color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = MaterialTheme.shapes.medium
                         )
+                        .tvFocusHighlight(RoundedCornerShape(8.dp))
                         .combinedClickable(
                             onClick = { presenter.onEvent(BrowserUiEvent.TabClick(index)) },
                             onLongClick = { presenter.onEvent(BrowserUiEvent.TabLongClick(index)) }
@@ -293,7 +308,8 @@ fun TabsBottomSheet(
                         )
                         IconButton(
                             modifier = Modifier
-                                .size(30.dp),
+                                .size(30.dp)
+                                .tvFocusHighlight(CircleShape),
                             onClick = { presenter.onEvent(BrowserUiEvent.TabClose(index)) }) {
                             Icon(
                                 modifier = Modifier.size(20.dp),

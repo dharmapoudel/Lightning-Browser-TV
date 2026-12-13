@@ -11,6 +11,7 @@ import acr.browser.lightning.compose.imeInsetsPadding
 import acr.browser.lightning.search.SuggestionsModel
 import android.widget.FrameLayout
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -239,7 +240,8 @@ fun TopTabDesktopNavigationBar(
                     )
                     IconButton(
                         modifier = Modifier
-                            .size(30.dp),
+                            .size(30.dp)
+                            .tvFocusHighlight(CircleShape),
                         onClick = { presenter.onEvent(BrowserUiEvent.TabClose(index)) }
                     ) {
                         Icon(
@@ -255,7 +257,10 @@ fun TopTabDesktopNavigationBar(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { presenter.onEvent(BrowserUiEvent.HomeClick) }) {
+            IconButton(
+                modifier = Modifier.tvFocusHighlight(CircleShape),
+                onClick = { presenter.onEvent(BrowserUiEvent.HomeClick) }
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_action_home),
                     contentDescription = "test"

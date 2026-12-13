@@ -11,6 +11,8 @@ import acr.browser.lightning.search.SuggestionsModel
 import acr.browser.lightning.ssl.SslState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -43,6 +45,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -153,6 +157,7 @@ fun BrowserSearchSuggestions(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .tvFocusHighlight(RoundedCornerShape(8.dp))
                     .clickable {
                         presenter.onEvent(BrowserUiEvent.SearchSuggestionClick(it))
                         coroutineScope.launch {
@@ -193,9 +198,12 @@ fun BrowserSearchSuggestions(
                             maxLines = 1
                         )
                     }
-                    IconButton(onClick = {
-                        presenter.onEvent(BrowserUiEvent.SearchSuggestionInsertClick(it))
-                    }) {
+                    IconButton(
+                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        onClick = {
+                            presenter.onEvent(BrowserUiEvent.SearchSuggestionInsertClick(it))
+                        }
+                    ) {
                         Icon(
                             modifier = Modifier.size(24.dp),
                             painter = painterResource(R.drawable.ic_insert),
@@ -238,9 +246,17 @@ fun BrowserSearchBarInputField(
     searchBarState: SearchBarState,
 ) {
     val coroutineScope = rememberCoroutineScope()
+    // On launch, give the address bar initial focus so a TV remote (or keyboard)
+    // user lands somewhere visible and can press OK to start typing a URL.
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .focusRequester(focusRequester)
+            .tvFocusHighlight(RoundedCornerShape(8.dp))
             .clickable {
                 coroutineScope.launch {
                     searchBarState.animateToExpanded()
@@ -251,7 +267,9 @@ fun BrowserSearchBarInputField(
     ) {
         when (browserViewState.sslState) {
             is SslState.Invalid -> IconButton(
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier
+                    .size(36.dp)
+                    .tvFocusHighlight(CircleShape),
                 onClick = { presenter.onEvent(BrowserUiEvent.SslIconClick) }
             ) {
                 Icon(
@@ -269,7 +287,9 @@ fun BrowserSearchBarInputField(
             }
 
             SslState.Valid -> IconButton(
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier
+                    .size(36.dp)
+                    .tvFocusHighlight(CircleShape),
                 onClick = { presenter.onEvent(BrowserUiEvent.SslIconClick) }
             ) {
                 Icon(
@@ -305,7 +325,10 @@ fun BrowserSearchBarInputField(
                 style = MaterialTheme.typography.bodyLarge
             )
         }
-        IconButton(onClick = { presenter.onEvent(BrowserUiEvent.RefreshOrStopClick) }) {
+        IconButton(
+            modifier = Modifier.tvFocusHighlight(CircleShape),
+            onClick = { presenter.onEvent(BrowserUiEvent.RefreshOrStopClick) }
+        ) {
             Icon(
                 modifier = Modifier.size(24.dp),
                 painter = when (browserViewState.isRefresh) {

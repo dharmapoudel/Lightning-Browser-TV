@@ -3,6 +3,7 @@ package acr.browser.lightning.browser.compose
 import acr.browser.lightning.browser.BrowserComposeState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -17,7 +18,10 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun TabCountButton(browserViewState: BrowserComposeState, onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+    IconButton(
+        modifier = Modifier.tvFocusHighlight(CircleShape),
+        onClick = onClick
+    ) {
         val color = MaterialTheme.colorScheme.onSurface
         val textMeasurer = rememberTextMeasurer()
         val textStyle = MaterialTheme.typography.bodyMedium.copy(

@@ -22,6 +22,21 @@ alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/det
 
 * Customizable search suggestions
 
+### TV remote
+
+This fork can be used on Android TV with only a remote — it appears in the TV
+(Leanback) launcher and every browser control is reachable by D-pad, with a
+visible highlight on the focused control. The address bar is focused when the
+browser opens; press OK on it to type a URL or search.
+
+| Remote key | Action |
+| --- | --- |
+| D-pad arrows | Move focus between controls; move within / scroll the web page |
+| OK / Select (center) | Activate the focused control or link |
+| Back | Close an open panel first, then go back in page history, then leave the browser |
+| Menu | Open the tabs / actions panel (back, forward, home, tools, bookmarks, new tab) |
+| Page Up / Page Down, Channel Up / Channel Down | Scroll the web page a full page at a time |
+
 ### Permissions
 
 #### Automatically granted

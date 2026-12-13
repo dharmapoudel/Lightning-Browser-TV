@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -115,7 +117,8 @@ fun DrawerTabs(
                     IconButton(
                         modifier = Modifier
                             .size(56.dp)
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = 16.dp)
+                            .tvFocusHighlight(CircleShape),
                         onClick = { presenter.onEvent(BrowserUiEvent.TabMenuClick) }
                     ) {
                         Icon(
@@ -143,6 +146,7 @@ fun DrawerTabs(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .tvFocusHighlight(RoundedCornerShape(8.dp))
                                 .animateItem(
                                     fadeInSpec = null,
                                     fadeOutSpec = null
@@ -203,7 +207,8 @@ fun DrawerTabs(
                             IconButton(
                                 modifier = Modifier
                                     .size(48.dp)
-                                    .padding(4.dp),
+                                    .padding(4.dp)
+                                    .tvFocusHighlight(CircleShape),
                                 onClick = { presenter.onEvent(BrowserUiEvent.TabClose(index)) }
                             ) {
                                 Icon(
@@ -224,6 +229,7 @@ fun DrawerTabs(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     IconButton(
+                        modifier = Modifier.tvFocusHighlight(CircleShape),
                         enabled = browserViewState.isBackEnabled,
                         onClick = { presenter.onEvent(BrowserUiEvent.BackClick) }
                     ) {
@@ -233,6 +239,7 @@ fun DrawerTabs(
                         )
                     }
                     IconButton(
+                        modifier = Modifier.tvFocusHighlight(CircleShape),
                         enabled = browserViewState.isForwardEnabled,
                         onClick = { presenter.onEvent(BrowserUiEvent.ForwardClick) }
                     ) {
@@ -241,25 +248,35 @@ fun DrawerTabs(
                             contentDescription = ""
                         )
                     }
-                    IconButton(onClick = { presenter.onEvent(BrowserUiEvent.HomeClick) }) {
+                    IconButton(
+                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        onClick = { presenter.onEvent(BrowserUiEvent.HomeClick) }
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_action_home),
                             contentDescription = ""
                         )
                     }
-                    IconButton(onClick = { presenter.onEvent(BrowserUiEvent.ToolsClick) }) {
+                    IconButton(
+                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        onClick = { presenter.onEvent(BrowserUiEvent.ToolsClick) }
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_page_tools),
                             contentDescription = ""
                         )
                     }
                     IconButton(
+                        modifier = Modifier.tvFocusHighlight(CircleShape),
                         enabled = browserViewState.isBookmarkEnabled,
                         onClick = { presenter.onEvent(BrowserUiEvent.StarClick) }
                     ) {
                         BookmarkIcon(browserViewState.isBookmarked)
                     }
-                    IconButton(onClick = { presenter.onEvent(BrowserUiEvent.NewTabClick) }) {
+                    IconButton(
+                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        onClick = { presenter.onEvent(BrowserUiEvent.NewTabClick) }
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_action_plus),
                             contentDescription = ""

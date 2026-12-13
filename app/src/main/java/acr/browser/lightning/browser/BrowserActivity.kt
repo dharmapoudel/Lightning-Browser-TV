@@ -11,8 +11,12 @@ import acr.browser.lightning.compose.BrowserTheme
 import acr.browser.lightning.di.injector
 import acr.browser.lightning.search.SuggestionsModel
 import android.annotation.SuppressLint
+import android.app.UiModeManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
 import android.widget.FrameLayout
@@ -147,6 +151,27 @@ abstract class BrowserActivity : ThemableActivity(), BrowserContract.View {
     override fun onPause() {
         super.onPause()
         presenter.onViewHidden()
+    }
+
+    /**
+     * Whether this device is a television (Leanback feature or TV UI mode).
+     * Used to gate remote-only key handling so phone behavior is untouched.
+     */
+    private val isTelevision: Boolean by lazy {
+        packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            (getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager)
+                ?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        // TV remote Menu key: open the tabs drawer / action panel, which holds
+        // the browser's main actions (back, forward, home, tools, bookmarks,
+        // new tab) and is fully D-pad navigable. Phones are unaffected.
+        if (isTelevision && keyCode == KeyEvent.KEYCODE_MENU) {
+            presenter.onEvent(BrowserUiEvent.TabCountClick)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {

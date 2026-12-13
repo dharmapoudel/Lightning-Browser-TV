@@ -14,6 +14,7 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.os.Build
+import android.view.KeyEvent
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebSettings
@@ -69,6 +70,31 @@ class WebViewFactory @Inject constructor(
         tag = CompositeTouchListener().also(::setOnTouchListener)
         isFocusableInTouchMode = true
         isFocusable = true
+        // TV remote support: the WebView's own key handling already covers the
+        // D-pad (arrows move within the page / between links, center or Enter
+        // activates the focused link), and nothing else in the app intercepts
+        // those keys. It does not consume Page Up/Down or Channel Up/Down, so
+        // handle those here to let a remote jump a full page at a time.
+        // Everything else returns false and falls through to the WebView.
+        setOnKeyListener { _, keyCode, event ->
+            if (event.action != KeyEvent.ACTION_DOWN) {
+                false
+            } else {
+                when (keyCode) {
+                    KeyEvent.KEYCODE_PAGE_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
+                        pageUp(false)
+                        true
+                    }
+
+                    KeyEvent.KEYCODE_PAGE_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                        pageDown(false)
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+        }
         setBackgroundColor(Color.WHITE)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

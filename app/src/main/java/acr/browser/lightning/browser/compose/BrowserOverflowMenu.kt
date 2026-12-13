@@ -7,6 +7,8 @@ import acr.browser.lightning.browser.BrowserPresenter
 import acr.browser.lightning.browser.menu.MenuSelection
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -29,9 +31,12 @@ import androidx.compose.ui.window.PopupProperties
 fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserComposeState) {
     Box {
         var dropDownExpanded by remember { mutableStateOf(false) }
-        IconButton(onClick = {
-            dropDownExpanded = !dropDownExpanded
-        }) {
+        IconButton(
+            modifier = Modifier.tvFocusHighlight(CircleShape),
+            onClick = {
+                dropDownExpanded = !dropDownExpanded
+            }
+        ) {
             Icon(
                 painter = painterResource(R.drawable.more),
                 contentDescription = "more"
@@ -47,6 +52,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
             onDismissRequest = { dropDownExpanded = false }
         ) {
             DropdownMenuItem(
+                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                 text = { DropdownText(stringResource(R.string.action_new_tab)) },
                 onClick = {
                     presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.NEW_TAB))
@@ -55,6 +61,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
             )
             if (!browserViewState.isIncognito) {
                 DropdownMenuItem(
+                    modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                     text = { DropdownText(stringResource(R.string.action_incognito)) },
                     onClick = {
                         presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.NEW_INCOGNITO_TAB))
@@ -64,6 +71,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
             }
             if (browserViewState.enableFullMenu) {
                 DropdownMenuItem(
+                    modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                     text = { DropdownText(stringResource(R.string.action_share)) },
                     onClick = {
                         presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.SHARE))
@@ -73,6 +81,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
             }
             if (!browserViewState.isIncognito) {
                 DropdownMenuItem(
+                    modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                     text = { DropdownText(stringResource(R.string.action_history)) },
                     onClick = {
                         presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.HISTORY))
@@ -80,6 +89,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
                     }
                 )
                 DropdownMenuItem(
+                    modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                     text = { DropdownText(stringResource(R.string.action_downloads)) },
                     onClick = {
                         presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.DOWNLOADS))
@@ -88,6 +98,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
                 )
             }
             DropdownMenuItem(
+                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                 text = { DropdownText(stringResource(R.string.action_find)) },
                 onClick = {
                     presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.FIND))
@@ -96,6 +107,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
             )
             if (browserViewState.enableFullMenu) {
                 DropdownMenuItem(
+                    modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                     text = { DropdownText(stringResource(R.string.action_copy)) },
                     onClick = {
                         presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.COPY_LINK))
@@ -104,6 +116,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
                 )
                 if (!browserViewState.isIncognito) {
                     DropdownMenuItem(
+                        modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                         text = { DropdownText(stringResource(R.string.action_add_to_homescreen)) },
                         onClick = {
                             presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.ADD_TO_HOME))
@@ -113,6 +126,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
                 }
             }
             DropdownMenuItem(
+                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                 text = { DropdownText(stringResource(R.string.action_bookmarks)) },
                 onClick = {
                     presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.BOOKMARKS))
@@ -121,6 +135,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
             )
             if (browserViewState.enableFullMenu && !browserViewState.isIncognito) {
                 DropdownMenuItem(
+                    modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                     text = { DropdownText(stringResource(R.string.action_add_bookmark)) },
                     onClick = {
                         presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.ADD_BOOKMARK))
@@ -130,6 +145,7 @@ fun BrowserOverflowMenu(presenter: BrowserPresenter, browserViewState: BrowserCo
             }
             if (!browserViewState.isIncognito) {
                 DropdownMenuItem(
+                    modifier = Modifier.tvFocusHighlight(RoundedCornerShape(8.dp)),
                     text = { DropdownText(stringResource(R.string.settings)) },
                     onClick = {
                         presenter.onEvent(BrowserUiEvent.MenuClick(MenuSelection.SETTINGS))

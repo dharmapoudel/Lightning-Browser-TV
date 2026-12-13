@@ -12,6 +12,8 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 
 /**
  * Draws a clearly visible highlight (filled tint + thick outline in the theme's
@@ -33,4 +35,28 @@ fun Modifier.tvFocusHighlight(shape: Shape): Modifier = composed {
             .border(2.dp, highlight, shape)
     }
     modifier
+}
+
+/**
+ * Lets non-Compose code (the WebView key handler in WebViewFactory) ask the
+ * address bar to take focus.
+ *
+ * The address bar is a Compose focusable; the page is a classic WebView inside
+ * an AndroidView. Once the WebView holds focus, its built-in spatial
+ * navigation consumes every D-pad key inside the page, and at the topmost page
+ * element D-pad Up neither moves nor propagates - so without this channel a
+ * remote user who has moved into the page has no way back to the address bar.
+ * The WebView key handler emits here when D-pad Up is pressed at the top of
+ * the page, and the address bar composable collects and calls
+ * [androidx.compose.ui.focus.FocusRequester.requestFocus].
+ */
+object TvAddressBarFocus {
+
+    private val _requests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    val requests: SharedFlow<Unit> = _requests
+
+    fun requestFocus() {
+        _requests.tryEmit(Unit)
+    }
 }

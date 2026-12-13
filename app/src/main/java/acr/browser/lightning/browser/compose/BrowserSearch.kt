@@ -285,6 +285,13 @@ fun BrowserSearchBarInputField(
     LaunchedEffect(Unit) {
         runCatching { focusRequester.requestFocus() }
     }
+    // TV: the WebView key handler asks for focus here when the remote user
+    // presses D-pad Up at the top of the page (see TvAddressBarFocus).
+    LaunchedEffect(Unit) {
+        TvAddressBarFocus.requests.collect {
+            runCatching { focusRequester.requestFocus() }
+        }
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
